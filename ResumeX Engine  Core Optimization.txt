@@ -1,0 +1,57 @@
+// ResumeX Engine // Core Optimization Backend API Pipeline
+const express = require('express');
+const cors = require('cors');
+const app = express();
+const PORT = process.env.PORT || 5000;
+
+app.use(cors());
+app.use(express.json());
+
+// Main Post Pipeline for Ingesting and Screening Data Arrays
+app.post('/api/optimize', (valueRequest, valueResponse) => {
+    const { resume, jobDescription } = valueRequest.body;
+
+    if (!resume || !jobDescription) {
+        return valueResponse.status(400).json({ error: "Missing required tracking strings." });
+    }
+
+    try {
+        const resumeText = resume.toLowerCase();
+        const jobText = jobDescription.toLowerCase();
+
+        const industryKeywords = [
+            'react', 'node.js', 'typescript', 'docker', 'kubernetes', 
+            'ci/cd', 'tailwind', 'python', 'aws', 'javascript', 'sql'
+        ];
+
+        const missingKeywords = industryKeywords.filter(keyword => {
+            const isRequired = jobText.includes(keyword);
+            const isMissing = !resumeText.includes(keyword);
+            return isRequired && isMissing;
+        });
+
+        let matchScore = 100;
+        if (missingKeywords.length > 0) {
+            matchScore = Math.max(35, 100 - (missingKeywords.length * 12));
+        }
+
+        const optimizationTips = [
+            "Inject missing industry tool key-terms directly into your professional profile summary.",
+            "Restructure your skills grid layout to display missing core languages higher up.",
+            "Quantify your project metrics (e.g., Coded data streaming modules optimizing load latency by 20%)."
+        ];
+
+        return valueResponse.json({
+            matchScore,
+            missingKeywords: missingKeywords.map(kw => kw.toUpperCase()),
+            optimizationTips
+        });
+
+    } catch (systemError) {
+        return valueResponse.status(500).json({ error: "Internal optimization matrix failure." });
+    }
+});
+
+app.listen(PORT, () => {
+    console.log(`[SYSTEM] ResumeX Core Pipeline active on Port ${PORT}`);
+});
